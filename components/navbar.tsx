@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion, useScroll } from "framer-motion"
 import { product } from "@/lib/site-config"
 
 const navLinks = [
@@ -14,6 +14,7 @@ const navLinks = [
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const { scrollYProgress } = useScroll()
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50)
@@ -38,7 +39,7 @@ export function Navbar() {
       <motion.header
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
           isScrolled ? "border-b border-border bg-background/80 backdrop-blur-md" : ""
         }`}
@@ -99,6 +100,7 @@ export function Navbar() {
             />
           </button>
         </nav>
+        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-gradient-to-r from-transparent via-blue-500 to-white" style={{ scaleX: scrollYProgress }} />
       </motion.header>
 
       <AnimatePresence>

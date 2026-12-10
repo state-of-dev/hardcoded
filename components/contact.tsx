@@ -21,6 +21,8 @@ export function Contact() {
   const [formData, setFormData] = useState(initialForm)
   const [isHovered, setIsHovered] = useState(false)
   const [buttonState, setButtonState] = useState<ButtonState>("idle")
+  const requiredFields = [formData.nombre, formData.email, formData.negocio, formData.mensaje]
+  const filled = requiredFields.filter(value => value.trim()).length
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -97,14 +99,36 @@ export function Contact() {
           </p>
         </motion.div>
 
-        <motion.form
+        <div className="hc-contact-desk">
+          <aside className="hc-project-slip" aria-label="Ficha del proyecto">
+            <div className="hc-panel-header"><span>HC / FICHA</span><span>LE—01</span></div>
+            <div className="hc-slip-body">
+              <h3>Landing <em>Express</em></h3>
+              <dl>
+                <div><dt>Precio final</dt><dd>{product.priceLabel}</dd></div>
+                <div><dt>Anticipo</dt><dd>{product.depositLabel}</dd></div>
+              </dl>
+              <div className="hc-slip-readout" aria-hidden="true">
+                <div className="hc-slip-code" />
+                <span>{buttonState === "success" ? "ENVIADO ✓" : `BRIEF / 0${filled}—04`}</span>
+              </div>
+            </div>
+          </aside>
+          <motion.form
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.2 }}
           onSubmit={handleSubmit}
-          className="mx-auto max-w-3xl space-y-6"
+          className="min-w-0 space-y-6"
         >
+          <div className="studio-input-status">
+            <span>HC / CONTACTO</span>
+            <div className="studio-input-meter" aria-hidden="true">
+              {requiredFields.map((value, index) => <i key={index} data-filled={Boolean(value.trim())} />)}
+            </div>
+            <span aria-label={`${filled} de 4 campos obligatorios con texto`}>{filled} / 4</span>
+          </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <label className="space-y-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
               Nombre
@@ -198,7 +222,7 @@ export function Contact() {
             disabled={buttonState === "loading"}
             whileHover={buttonState === "idle" ? { scale: 1.02 } : {}}
             whileTap={buttonState === "idle" ? { scale: 0.98 } : {}}
-            className={`flex w-full items-center justify-center gap-2 rounded-full border px-8 py-4 font-mono text-sm uppercase tracking-widest transition-colors duration-500 ${
+            className={`flex w-full items-center justify-center gap-2 rounded-none border px-8 py-4 font-mono text-sm uppercase tracking-widest transition-colors duration-500 ${
               buttonState === "loading"
                 ? "cursor-not-allowed border-[#2563eb]/50 bg-[#2563eb]/50"
                 : buttonState === "success"
@@ -217,6 +241,7 @@ export function Contact() {
             {buttonState === "error" && "Intenta nuevamente"}
           </motion.button>
         </motion.form>
+        </div>
       </div>
     </section>
   )

@@ -8,6 +8,8 @@ import { Navbar } from "@/components/navbar"
 import { SectionBlend } from "@/components/section-blend"
 import { SmoothScroll } from "@/components/smooth-scroll"
 import { Works } from "@/components/works"
+import { StudioShowcase } from "@/components/studio-showcase"
+import { StudioNotes } from "@/components/studio-notes"
 
 export default function Home() {
   return (
@@ -16,11 +18,12 @@ export default function Home() {
       <main>
         <Hero />
         <SectionBlend />
-        <Works />
-        <CityGallery />
+        <StudioShowcase works={<Works />} gallery={<CityGallery />} />
         <About />
-        <FAQ />
-        <Contact />
+        <StudioNotes>
+          <FAQ />
+          <Contact />
+        </StudioNotes>
       </main>
       <Footer />
     </SmoothScroll>

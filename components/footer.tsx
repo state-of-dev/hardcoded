@@ -13,6 +13,7 @@ export function Footer() {
         <div className="flex shrink-0 items-center justify-between border-t border-white/10 pt-5 font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground md:block md:border-0 md:pt-0 md:text-right md:text-xs">
           <p>CDMX</p>
           <p className="md:mt-2">{new Date().getFullYear()}</p>
+          <a className="studio-rewind" href="#inicio">Volver al inicio <span aria-hidden="true">↑</span></a>
         </div>
       </div>
     </footer>

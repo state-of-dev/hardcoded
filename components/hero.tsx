@@ -1,9 +1,10 @@
 "use client"
 
 import { useRef } from "react"
+import dynamic from "next/dynamic"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { product } from "@/lib/site-config"
-import { SentientSphere } from "./sentient-sphere"
+const SentientSphere = dynamic(() => import("./sentient-sphere").then((mod) => mod.SentientSphere), { ssr: false })
 
 const scrollToContact = () => {
   document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
@@ -26,6 +27,8 @@ export function Hero() {
       <div className="absolute inset-0">
         <SentientSphere />
       </div>
+      <div className="hc-registration" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="hc-hero-id" aria-hidden="true"><b>HC®</b> FIG. 01 / WEB EN VIVO</div>
 
       <motion.div
         style={{ opacity, scale }}
@@ -45,18 +48,17 @@ export function Hero() {
           </h2>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+        <div
           className="relative z-20 flex flex-1 flex-col items-center justify-center gap-5 px-4 text-center md:absolute md:left-1/2 md:top-1/2 md:max-w-4xl md:-translate-x-1/2 md:-translate-y-1/2 md:gap-0"
         >
           <div className="w-full md:hidden">
             <div className="-mx-4 mb-3 overflow-hidden">
-              <div className="flex animate-marquee-left">
-                <p className="whitespace-nowrap font-mono text-xs tracking-[0.3em] text-muted-foreground">
-                  LANDING EXPRESS • LANDING EXPRESS • LANDING EXPRESS • LANDING EXPRESS •
-                </p>
+              <div className="flex w-max animate-marquee-left whitespace-nowrap font-mono text-xs tracking-[0.3em] text-muted-foreground [animation-duration:12s]">
+                {[0, 1].map((copy) => (
+                  <p key={copy} aria-hidden={copy === 1} className="pr-[0.6em]">
+                    LANDING EXPRESS • LANDING EXPRESS • LANDING EXPRESS • LANDING EXPRESS •
+                  </p>
+                ))}
               </div>
             </div>
             <h2 className="text-balance font-sans text-3xl font-light tracking-tight">
@@ -82,7 +84,7 @@ export function Hero() {
               Quiero mi Landing
             </motion.button>
           </div>
-        </motion.div>
+        </div>
 
         <motion.div
           initial={{ opacity: 0, y: -40 }}

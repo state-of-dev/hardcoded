@@ -2,19 +2,18 @@
 
 import { useMemo, useRef } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { useInView } from "framer-motion"
+import { useInView, useReducedMotion } from "framer-motion"
 import { MathUtils } from "three"
 import type { Mesh, ShaderMaterial } from "three"
 
 function Sphere() {
+  const compact = useThree(state => state.size.width < 768)
   const meshRef = useRef<Mesh>(null)
   const materialRef = useRef<ShaderMaterial>(null)
-  const { pointer } = useThree()
 
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uMouse: { value: [0, 0] },
     }),
     [],
   )
@@ -88,6 +87,7 @@ function Sphere() {
   `
 
   const fragmentShader = `
+    uniform float uTime;
     varying vec2 vUv;
     varying float vDisplacement;
     
@@ -98,15 +98,19 @@ function Sphere() {
       float line = smoothstep(0.0, 0.02, abs(fract(vUv.x * 20.0) - 0.5));
       line *= smoothstep(0.0, 0.02, abs(fract(vUv.y * 20.0) - 0.5));
       
-      gl_FragColor = vec4(color * (1.0 - line * 0.5), 0.6);
+      float latitude = vUv.y + 0.11 * sin(vUv.x * 6.28318 + uTime * 0.22);
+      float band = abs(latitude - (0.5 + 0.33 * sin(uTime * 0.38)));
+      float filament = 1.0 - smoothstep(0.004, 0.038, band);
+      vec3 ink = mix(color * (1.0 - line * 0.5), vec3(0.26, 0.47, 0.96), filament);
+      gl_FragColor = vec4(ink, 0.6 + 0.18 * filament);
     }
   `
 
-  useFrame((state, delta) => {
-    // ✅ Solo renderizar si es visible (optimización de rendimiento)
+  useFrame(({ pointer }, elapsed) => {
+    // Resume smoothly after the canvas has been offscreen or the tab was hidden.
+    const delta = Math.min(elapsed, 1 / 30)
     if (materialRef.current) {
       materialRef.current.uniforms.uTime.value += delta
-      materialRef.current.uniforms.uMouse.value = [pointer.x, pointer.y]
     }
 
     if (meshRef.current) {
@@ -118,8 +122,7 @@ function Sphere() {
 
   return (
     <mesh ref={meshRef}>
-      {/* ✅ Reducido de 64 a 32 subdivisiones - visualmente idéntico con wireframe */}
-      <icosahedronGeometry args={[1.8, 32]} />
+      <icosahedronGeometry args={[1.8, compact ? 20 : 28]} />
       <shaderMaterial
         ref={materialRef}
         vertexShader={vertexShader}
@@ -135,20 +138,20 @@ function Sphere() {
 export function SentientSphere() {
   const containerRef = useRef<HTMLDivElement>(null)
   const isVisible = useInView(containerRef, { once: false, margin: "-100px" })
+  const reduced = useReducedMotion()
 
   return (
     <div ref={containerRef} className="w-full h-full">
       <Canvas
-        frameloop={isVisible ? "always" : "never"}
+        frameloop={isVisible && !reduced ? "always" : "demand"}
         camera={{ position: [0, 0, 5], fov: 45 }}
         className="w-full my-0 h-full py-0"
-        dpr={[1, 1.5]}  // ✅ Reducido de [1, 2] a [1, 1.5]
+        dpr={[1, 1.25]}
         gl={{
-          antialias: false,  // ✅ Desactivado - no se nota con wireframe
+          antialias: false,
           alpha: true,
         }}
       >
-        <ambientLight intensity={0.5} />
         <Sphere />
       </Canvas>
     </div>

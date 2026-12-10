@@ -1,32 +1,50 @@
 "use client"
 
 import { ArrowUpRight } from "lucide-react"
-import { motion } from "framer-motion"
+import Image from "next/image"
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import { useRef } from "react"
 import { demos } from "@/lib/site-config"
 
 function DemoCard({ demo, index }: { demo: (typeof demos)[number]; index: number }) {
+  const frame = useRef<HTMLDivElement>(null)
+  const reducedMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: frame, offset: ["start end", "center 75%"] })
+  const blueprintClip = useTransform(scrollYProgress, [0, 1], ["inset(0 0 0 0%)", "inset(0 0 0 100%)"])
   const content = (
     <motion.div
+      ref={frame}
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.8, delay: index * 0.1 }}
       className="relative h-[430px] w-full overflow-hidden md:h-[550px]"
     >
-      <div
-        className="absolute inset-0 scale-110 bg-cover bg-center opacity-70 blur-xl"
-        style={{ backgroundImage: `url(${demo.image})` }}
+      <Image
+        src={demo.image}
+        alt=""
+        fill
+        sizes="128px"
+        className="scale-110 object-cover opacity-70 blur-xl"
       />
-      <div
-        className="absolute inset-0 bg-cover transition-transform duration-700 group-hover:scale-[1.03]"
-        style={{
-          backgroundImage: `url(${demo.image})`,
-          backgroundPosition: demo.position,
-          backgroundSize: "contain",
-          backgroundRepeat: "no-repeat",
-        }}
+      <Image
+        src={demo.image}
+        alt=""
+        fill
+        sizes={index === 0 ? "(min-width: 768px) 30vw, 100vw" : "(min-width: 768px) 65vw, 100vw"}
+        className="object-contain transition-transform duration-700 group-hover:scale-[1.03]"
+        style={{ objectPosition: demo.position }}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-black/10" />
+      {!reducedMotion && (
+        <motion.div aria-hidden="true" style={{ clipPath: blueprintClip }} className={`studio-demo-blueprint studio-plan-${index}`}>
+          <div className="studio-drawing">
+            <div className="studio-drawing-nav"><i /><i /><i /></div>
+            <div className="studio-drawing-grid"><i /><i /><i /><i /></div>
+          </div>
+        </motion.div>
+      )}
+      <span className="studio-channel" aria-hidden="true">CH / 0{index + 1}</span>
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-5 p-6 md:p-8">
         <div>
           <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">{demo.category}</p>
@@ -50,6 +68,9 @@ function DemoCard({ demo, index }: { demo: (typeof demos)[number]; index: number
 }
 
 export function CityGallery() {
+  const gallery = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: gallery, offset: ["start end", "end center"] })
+  const reducedMotion = useReducedMotion()
   return (
     <section id="demos" className="relative px-2 py-20 md:px-4 md:py-28">
       <motion.div
@@ -62,17 +83,26 @@ export function CityGallery() {
         <h2 className="font-sans text-3xl font-light italic md:text-5xl">Mira cómo puede sentirse tu próxima landing.</h2>
       </motion.div>
 
-      <div className="flex flex-col items-center justify-center gap-2 md:flex-row md:gap-3">
-        {demos.map((demo, index) => (
-          <div
-            key={demo.title}
-            className={`relative w-full max-w-none overflow-hidden rounded-2xl border border-white/10 bg-black/30 ${
-              index === 0 ? "md:w-[30%]" : "md:w-[65%]"
-            }`}
-          >
-            <DemoCard demo={demo} index={index} />
-          </div>
-        ))}
+      <div ref={gallery} className="studio-feed">
+        <div className="studio-feed-bar">
+          <span>HC® / SIGNAL</span>
+          <span><i aria-hidden="true" /> STUDIO FEED</span>
+        </div>
+        <div className="flex flex-col items-center justify-center gap-2 md:flex-row md:gap-3">
+          {demos.map((demo, index) => (
+            <div
+              key={demo.title}
+              className={`relative w-full max-w-none overflow-hidden border border-white/10 bg-black/30 ${
+                index === 0 ? "md:w-[30%]" : "md:w-[65%]"
+              }`}
+            >
+              <DemoCard demo={demo} index={index} />
+            </div>
+          ))}
+        </div>
+        <div className="studio-feed-track" aria-hidden="true">
+          <motion.i style={{ scaleX: reducedMotion ? 1 : scrollYProgress }} />
+        </div>
       </div>
     </section>
   )
