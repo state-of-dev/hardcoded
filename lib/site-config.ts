@@ -1,3 +1,5 @@
+export const siteUrl = "https://hardcoded-studio.vercel.app/"
+
 export const product = {
   name: "Landing Express",
   price: 6800,

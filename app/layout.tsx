@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Analytics } from "@vercel/analytics/next"
 import { Geist_Mono, Playfair_Display } from "next/font/google"
-import { product } from "@/lib/site-config"
+import { product, siteUrl } from "@/lib/site-config"
 import "./globals.css"
 
 const playfair = Playfair_Display({
@@ -14,10 +14,14 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
 })
 
+const title = "Diseño de landing pages en México | Hardcoded Studio"
+const description = `Landing profesional para tu negocio por ${product.priceLabel} con IVA. Hasta 7 secciones, diseño para celular y entrega en ${product.delivery} desde el anticipo y los materiales.`
+
 export const metadata: Metadata = {
-  title: "Landing Express por Hardcoded Studio | $6,800 MXN",
-  description:
-    "Landing profesional para negocios: hasta 7 secciones, diseño responsive, SEO técnico, publicación y entrega en 7 días hábiles. $6,800 MXN con IVA.",
+  metadataBase: new URL(siteUrl),
+  alternates: { canonical: siteUrl },
+  title,
+  description,
   applicationName: "Hardcoded Studio",
   authors: [{ name: "Hardcoded Studio" }],
   creator: "Hardcoded Studio",
@@ -44,16 +48,17 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Landing Express por Hardcoded Studio | $6,800 MXN",
-    description: "Una landing profesional, responsive y publicada para presentar tu oferta. Entrega en 7 días hábiles e IVA incluido.",
+    url: siteUrl,
+    title,
+    description,
     siteName: "Hardcoded Studio",
     locale: "es_MX",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Landing Express por Hardcoded Studio | $6,800 MXN",
-    description: "Landing profesional, responsive y publicada en 7 días hábiles. IVA incluido.",
+    title,
+    description,
   },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
@@ -67,6 +72,7 @@ export const viewport: Viewport = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
+  url: siteUrl,
   name: product.name,
   description:
     "Landing profesional de hasta 7 secciones, responsive, con SEO técnico básico, publicación y una ronda de ajustes.",
