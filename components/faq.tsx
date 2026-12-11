@@ -31,7 +31,7 @@ const questions = [
   {
     question: "¿Cómo se realiza el pago?",
     topic: "Pago",
-    answer: "Se solicita un anticipo del 50% para iniciar. El precio total de Landing Express es $5,800 MXN, IVA incluido.",
+    answer: "Se solicita un anticipo del 50% para iniciar. El precio total de Landing Express es $6,800 MXN, IVA incluido.",
   },
 ]
 

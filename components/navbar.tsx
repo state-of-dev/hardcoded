@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { AnimatePresence, motion, useScroll } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
 import { product } from "@/lib/site-config"
 
 const navLinks = [
@@ -14,7 +14,6 @@ const navLinks = [
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const { scrollYProgress } = useScroll()
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50)
@@ -100,7 +99,6 @@ export function Navbar() {
             />
           </button>
         </nav>
-        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-gradient-to-r from-transparent via-blue-500 to-white" style={{ scaleX: scrollYProgress }} />
       </motion.header>
 
       <AnimatePresence>
@@ -133,7 +131,7 @@ export function Navbar() {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.35 }}
                 onClick={() => scrollToSection("#contact")}
-                className="mt-6 rounded-full border border-accent bg-accent px-7 py-4 font-mono text-xs tracking-widest text-white"
+                className="mt-6 rounded-none border border-accent bg-accent px-7 py-4 font-mono text-xs tracking-widest text-white"
               >
                 QUIERO MI LANDING
               </motion.button>

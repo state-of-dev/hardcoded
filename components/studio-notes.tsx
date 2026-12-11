@@ -5,20 +5,20 @@ import { useInView } from "framer-motion"
 
 const notes = [
   [
-    ["HTML", "Acordeón nativo", "fold"],
-    ["JavaScript", "Eventos del navegador", "pulse"],
-    ["CSS", "Foco de teclado", "focus"],
-    ["DOM", "Índice interactivo", "tree"],
-    ["SVG", "Trazos vectoriales", "curve"],
-    ["Scroll", "Progreso de lectura", "scale"],
+    ["Diseño web", "Tu oferta, clara desde el inicio", "fields"],
+    ["WhatsApp", "Del producto a la conversación", "return"],
+    ["Accesibilidad", "Navega también con el teclado", "focus"],
+    ["Frontend", "Tu catálogo se adapta al celular", "grid"],
+    ["Three.js", "Tu producto, en tres dimensiones", "fold"],
+    ["Rendimiento", "Primero lo que necesitas ver", "scale"],
   ],
   [
-    ["Interfaz", "Campos de contacto", "fields"],
-    ["Validación", "Formato de correo", "mail"],
-    ["JavaScript", "Estado del envío", "steps"],
-    ["HTTP", "Petición al servidor", "packet"],
-    ["CSS Grid", "Columnas adaptables", "grid"],
-    ["API", "Respuesta del servidor", "return"],
+    ["Backend", "Las consultas llegan a tu correo", "mail"],
+    ["Integraciones API", "Cada contacto llega a tu CRM", "tree"],
+    ["Azure Functions", "Recibe un aviso con cada pedido", "pulse"],
+    ["Scripts", "Actualiza precios desde Excel", "steps"],
+    ["Automatización", "Tu reporte, cada lunes", "curve"],
+    ["Infraestructura", "Tu web en tu propio dominio", "packet"],
   ],
 ]
 
@@ -27,6 +27,12 @@ export function StudioNotes({ children }: { children: ReactNode }) {
   const visible = useInView(ref)
   return (
     <div ref={ref} className="hc-notes-layout" data-running={visible || undefined}>
+      <header className="col-span-full mx-auto max-w-6xl px-6 py-6 text-center">
+        <h2 className="font-sans text-2xl italic md:text-3xl">Capacidades del estudio</h2>
+        <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
+          Integraciones y automatizaciones se cotizan según el proyecto.
+        </p>
+      </header>
       <svg aria-hidden="true" width="0" height="0" className="absolute pointer-events-none">
         <defs>
           <g id="note-fold"><path d="m8 25 25-15 25 15 25-15 29 15-25 10-25-10-25 10z"/><path d="m33 10 4 25m21-10 4 0m21-15 4 25" /></g>
@@ -44,15 +50,15 @@ export function StudioNotes({ children }: { children: ReactNode }) {
         </defs>
       </svg>
       {notes.map((entries, side) => (
-        <div key={side} className={`hc-note-rail hc-note-side-${side}`} aria-hidden="true">
+        <div key={side} className={`hc-note-rail hc-note-side-${side}`} role="group" aria-label={side === 0 ? "Lo que ve tu cliente" : "Lo que trabaja detrás de tu página"}>
           <div className="hc-note-window">
             <div className="hc-note-belt">
-              {[0, 1, 2, 3, 4].map(copy => (
-                <div key={copy}>
+              {[0, 1].map(copy => (
+                <div key={copy} aria-hidden={copy === 1 || undefined}>
                   {entries.map(([tag, caption, drawing], index) => (
                     <div className="hc-note" key={`${tag}:${caption}`}>
                       <small>{tag} / 0{index + 1}</small>
-                      <svg width="76" height="27" className="hc-note-diagram" viewBox="0 0 120 42" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <svg aria-hidden="true" width="76" height="27" className="hc-note-diagram" viewBox="0 0 120 42" fill="none" stroke="currentColor" strokeWidth="1.5">
                         <use href={`#note-${drawing}`} />
                         <use className="hc-note-trace" href={`#note-${drawing}`} stroke="#cde9ff" strokeWidth="2.6" strokeDasharray="10 38" />
                       </svg>

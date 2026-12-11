@@ -6,7 +6,8 @@ import { useInView, useReducedMotion } from "framer-motion"
 import { MathUtils } from "three"
 import type { Mesh, ShaderMaterial } from "three"
 
-function Sphere() {
+function Sphere({ onReady }: { onReady: () => void }) {
+  const firstFrame = useRef(true)
   const compact = useThree(state => state.size.width < 768)
   const meshRef = useRef<Mesh>(null)
   const materialRef = useRef<ShaderMaterial>(null)
@@ -121,7 +122,12 @@ function Sphere() {
   })
 
   return (
-    <mesh ref={meshRef}>
+    <mesh ref={meshRef} onAfterRender={() => {
+      if (firstFrame.current) {
+        firstFrame.current = false
+        onReady()
+      }
+    }}>
       <icosahedronGeometry args={[1.8, compact ? 20 : 28]} />
       <shaderMaterial
         ref={materialRef}
@@ -135,7 +141,7 @@ function Sphere() {
   )
 }
 
-export function SentientSphere() {
+export function SentientSphere({ onReady }: { onReady: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const isVisible = useInView(containerRef, { once: false, margin: "-100px" })
   const reduced = useReducedMotion()
@@ -152,7 +158,7 @@ export function SentientSphere() {
           alpha: true,
         }}
       >
-        <Sphere />
+        <Sphere onReady={onReady} />
       </Canvas>
     </div>
   )

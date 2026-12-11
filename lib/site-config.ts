@@ -1,9 +1,9 @@
 export const product = {
   name: "Landing Express",
-  price: 5800,
-  priceLabel: "$5,800 MXN",
-  deposit: 2900,
-  depositLabel: "$2,900 MXN",
+  price: 6800,
+  priceLabel: "$6,800 MXN",
+  deposit: 3400,
+  depositLabel: "$3,400 MXN",
   delivery: "7 días hábiles",
   sections: "hasta 7 secciones",
   taxLabel: "IVA incluido",

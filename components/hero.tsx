@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { product } from "@/lib/site-config"
@@ -12,6 +12,15 @@ const scrollToContact = () => {
 
 export function Hero() {
   const containerRef = useRef<HTMLElement>(null)
+  const [showIntro, setShowIntro] = useState(true)
+  const [sceneReady, setSceneReady] = useState(false)
+  const [sequencePlayed, setSequencePlayed] = useState(false)
+  const exiting = sceneReady && sequencePlayed
+  const reveal = useCallback(() => setSceneReady(true), [])
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setShowIntro(false), 2400)
+    return () => window.clearTimeout(timeout)
+  }, [])
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"],
@@ -25,10 +34,34 @@ export function Hero() {
       <h1 className="sr-only">Landing Express, landing profesional por {product.priceLabel}</h1>
 
       <div className="absolute inset-0">
-        <SentientSphere />
+        <SentientSphere onReady={reveal} />
       </div>
-      <div className="hc-registration" aria-hidden="true"><i /><i /><i /><i /></div>
-      <div className="hc-hero-id" aria-hidden="true"><b>HC®</b> FIG. 01 / WEB EN VIVO</div>
+      {showIntro && (
+        <div aria-hidden="true" className="hc-hero-intro" data-ready={exiting || undefined}
+          onTransitionEnd={event => {
+            if (event.target === event.currentTarget && exiting) setShowIntro(false)
+          }}>
+          <div className="hc-intro-mark">
+            <svg viewBox="-20 -20 160 160" fill="none" className="hc-intro-lock"
+              onAnimationEnd={event => {
+                if (event.animationName === "hc-intro-lock") setSequencePlayed(true)
+              }}>
+              <g stroke="#708bb8" strokeWidth=".6" strokeDasharray="2 4">
+                <path d="M-20 60h160M60-20v160" />
+              </g>
+              <circle cx="60" cy="60" r="68" stroke="#6388c8" strokeWidth="2.5" pathLength="100" strokeDasharray=".3 2.2" />
+              <g stroke="#96aace" strokeWidth=".65" transform="rotate(-18 60 60)">
+                <circle cx="60" cy="60" r="40" />
+                {[12, 27, 36].map(rx => <ellipse key={rx} cx="60" cy="60" rx={rx} ry="40" />)}
+                {[9, 21, 33].map(ry => <ellipse key={ry} cx="60" cy="60" rx="40" ry={ry} />)}
+              </g>
+              <circle className="hc-intro-orbit" cx="60" cy="60" r="47" stroke="#548aff" strokeWidth="2.4" pathLength="100" strokeDasharray="32 12 2 54" />
+              <circle className="hc-intro-orbit hc-intro-counter" cx="60" cy="60" r="57" stroke="#c2d9ff" pathLength="100" strokeDasharray="13 5 2 30" />
+            </svg>
+            <span>HC® / STUDIO FEED</span>
+          </div>
+        </div>
+      )}
 
       <motion.div
         style={{ opacity, scale }}
@@ -79,7 +112,7 @@ export function Hero() {
               onClick={scrollToContact}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="w-full rounded-full border border-white/20 bg-transparent px-7 py-4 font-mono text-xs uppercase tracking-widest backdrop-blur-sm transition-colors duration-500 hover:bg-white hover:text-black md:w-auto md:px-9 md:text-sm"
+              className="w-full rounded-none border border-white/20 bg-transparent px-7 py-4 font-mono text-xs uppercase tracking-widest backdrop-blur-sm transition-colors duration-500 hover:bg-white hover:text-black md:w-auto md:px-9 md:text-sm"
             >
               Quiero mi Landing
             </motion.button>
@@ -94,7 +127,7 @@ export function Hero() {
         >
           <p className="mb-2 font-mono text-xs tracking-[0.3em] text-muted-foreground">PRECIO FINAL · IVA INCLUIDO</p>
           <h2 className="text-balance font-sans text-4xl font-light tracking-tight md:text-6xl lg:text-7xl">
-            $5,800
+            $6,800
             <br />
             <span className="italic">MXN</span>
           </h2>

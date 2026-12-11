@@ -120,14 +120,6 @@
 }
 
 /* Printed specimen sheets: each technique has its own ink. */
-.hc-registration { position: absolute; inset: 5rem 1rem 1rem; pointer-events: none; }
-.hc-registration i { position: absolute; width: 14px; height: 14px; border: solid #7999ff; }
-.hc-registration i:nth-child(1) { inset: 0 auto auto 0; border-width: 2px 0 0 2px; }
-.hc-registration i:nth-child(2) { inset: 0 0 auto auto; border-width: 2px 2px 0 0; }
-.hc-registration i:nth-child(3) { inset: auto 0 0 auto; border-width: 0 2px 2px 0; }
-.hc-registration i:nth-child(4) { inset: auto auto 0 0; border-width: 0 0 2px 2px; }
-.hc-hero-id { position: absolute; bottom: 1.3rem; left: 1.6rem; font: 400 9px/1.4 var(--hc-mono); color: #a3a3a3; letter-spacing: .1em; }
-.hc-hero-id b { padding: .15rem .3rem; background: #2563eb; color: white; }
 .studio-study {
   --paper: #101010;
   border: 1px solid #515151;
