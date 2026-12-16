@@ -2,30 +2,24 @@
 
 import { ArrowUpRight } from "lucide-react"
 import Image from "next/image"
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import { motion, useScroll, useTransform } from "framer-motion"
 import { useRef } from "react"
 import { demos } from "@/lib/site-config"
 
 function DemoCard({ demo, index }: { demo: (typeof demos)[number]; index: number }) {
   const frame = useRef<HTMLDivElement>(null)
-  const reducedMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: frame, offset: ["start end", "center 75%"] })
-  const blueprintClip = useTransform(scrollYProgress, [0, 1], ["inset(0 0 0 0%)", "inset(0 0 0 100%)"])
+  // Slide the mask and counter-slide the drawing so only the reveal edge moves.
+  const maskX = useTransform(scrollYProgress, [0, 1], ["0%", "100%"])
+  const drawingX = useTransform(scrollYProgress, [0, 1], ["0%", "-100%"])
   const content = (
-    <motion.div
-      ref={frame}
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8, delay: index * 0.1 }}
-      className="relative h-[430px] w-full overflow-hidden md:h-[550px]"
-    >
+    <div ref={frame} className="relative h-[430px] w-full overflow-hidden md:h-[550px]">
       <Image
-        src={demo.image}
+        src={demo.backdrop}
         alt=""
         fill
-        sizes="128px"
-        className="scale-110 object-cover opacity-70 blur-xl"
+        unoptimized
+        className="scale-110 object-cover opacity-70"
       />
       <Image
         src={demo.image}
@@ -36,14 +30,18 @@ function DemoCard({ demo, index }: { demo: (typeof demos)[number]; index: number
         style={{ objectPosition: demo.position }}
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-black/10" />
-      {!reducedMotion && (
-        <motion.div aria-hidden="true" style={{ clipPath: blueprintClip }} className={`studio-demo-blueprint studio-plan-${index}`}>
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden will-change-transform motion-reduce:hidden"
+        style={{ x: maskX }}
+      >
+        <motion.div className={`studio-demo-blueprint studio-plan-${index} will-change-transform`} style={{ x: drawingX }}>
           <div className="studio-drawing">
             <div className="studio-drawing-nav"><i /><i /><i /></div>
             <div className="studio-drawing-grid"><i /><i /><i /><i /></div>
           </div>
         </motion.div>
-      )}
+      </motion.div>
       <span className="studio-channel" aria-hidden="true">CH / 0{index + 1}</span>
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-5 p-6 md:p-8">
         <div>
@@ -53,7 +51,7 @@ function DemoCard({ demo, index }: { demo: (typeof demos)[number]; index: number
         </div>
         <ArrowUpRight className="h-7 w-7 text-white/70 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
       </div>
-    </motion.div>
+    </div>
   )
 
   return demo.href ? (
@@ -70,7 +68,6 @@ function DemoCard({ demo, index }: { demo: (typeof demos)[number]; index: number
 export function CityGallery() {
   const gallery = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: gallery, offset: ["start end", "end center"] })
-  const reducedMotion = useReducedMotion()
   return (
     <section id="demos" className="relative px-2 py-20 md:px-4 md:py-28">
       <motion.div
@@ -101,7 +98,7 @@ export function CityGallery() {
           ))}
         </div>
         <div className="studio-feed-track" aria-hidden="true">
-          <motion.i style={{ scaleX: reducedMotion ? 1 : scrollYProgress }} />
+          <motion.i className="motion-reduce:transform-none!" style={{ scaleX: scrollYProgress }} />
         </div>
       </div>
     </section>

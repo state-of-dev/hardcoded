@@ -17,6 +17,7 @@ export const demos = [
     category: "Landing para finanzas corporativas",
     href: process.env.NEXT_PUBLIC_FINANZAS_DEMO_URL ?? "",
     image: "/estrategia-fiscal-mobile.png",
+    backdrop: "/estrategia-fiscal-mobile-blur.webp",
     position: "center top",
   },
   {
@@ -24,6 +25,7 @@ export const demos = [
     category: "Landing para inmobiliaria",
     href: process.env.NEXT_PUBLIC_NORTE_DEMO_URL ?? "",
     image: "/norte-arquitectos-web.png",
+    backdrop: "/norte-arquitectos-web-blur.webp",
     position: "center",
   },
 ] as const
