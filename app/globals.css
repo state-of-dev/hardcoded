@@ -147,14 +147,20 @@
 }
 
 .studio-sequencer { padding-bottom: 1.5rem; }
-.process-spin { transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: no-preference) {
-  .process-spin { animation: process-spin 18s linear infinite paused; }
-  .process-beam { animation: process-sweep 3s ease-in-out infinite paused; }
-  .process-orbit[data-running] :is(.process-spin,.process-beam) { animation-play-state: running; }
+  .process-orbit[data-running] .process-spin { animation: process-spin 18s linear infinite; }
+  @supports (view-timeline-name: --process) and (animation-timeline: --process) {
+    #proceso { view-timeline: --process block; view-timeline-inset: 0; }
+    .process-track { animation: process-track auto linear both; }
+    .studio-ruler i { animation: process-progress auto linear both; }
+    .process-twist { animation: process-twist auto linear both; }
+    .process-track, .studio-ruler i, .process-twist { animation-timeline: --process; }
+  }
 }
 @keyframes process-spin { to { transform: rotate(1turn); } }
-@keyframes process-sweep { 80%, 100% { transform: translateX(266px); } }
+@keyframes process-track { from { transform: translateX(0); } to { transform: translateX(-70%); } }
+@keyframes process-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes process-twist { from { transform: rotate(-42deg); } to { transform: rotate(64deg); } }
 .studio-ruler { height: 13px; border-block-end: 1px solid #44516a; background: repeating-linear-gradient(90deg,#54617b 0 1px,transparent 1px 12px) bottom / 100% 5px no-repeat; }
 .studio-ruler i { display: block; height: 2px; background: linear-gradient(90deg,#1d4ed8,#a4c1ff); transform-origin: left; }
 .studio-sequencer ol { display: grid; grid-template-columns: repeat(6,1fr); }

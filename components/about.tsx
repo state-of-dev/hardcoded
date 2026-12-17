@@ -1,7 +1,7 @@
 "use client"
 
-import { useRef } from "react"
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import { useEffect, useRef } from "react"
+import { motion, scroll, useInView } from "framer-motion"
 
 const steps = [
   "01 · CONTACTO",
@@ -14,16 +14,38 @@ const steps = [
 
 export function About() {
   const containerRef = useRef<HTMLElement>(null)
-  const artRef = useRef<SVGSVGElement>(null)
+  const artRef = useRef<HTMLDivElement>(null)
   const artVisible = useInView(artRef)
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"],
-  })
+  const trackRef = useRef<HTMLDivElement>(null)
+  const lineRef = useRef<HTMLElement>(null)
 
-  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-70%"])
-  const reduced = useReducedMotion()
-  const twist = useTransform(scrollYProgress, [0, 1], [-42, 64])
+  useEffect(() => {
+    if (CSS.supports("view-timeline-name: --process") && CSS.supports("animation-timeline: --process")) return
+    const section = containerRef.current
+    const track = trackRef.current
+    const line = lineRef.current
+    if (!section || !track || !line) return
+
+    const motionAllowed = matchMedia("(prefers-reduced-motion: no-preference)")
+    let stop: (() => void) | undefined
+    const sync = () => {
+      stop?.()
+      if (motionAllowed.matches) {
+        stop = scroll((progress: number) => {
+          track.style.transform = `translateX(${-70 * progress}%)`
+          line.style.transform = `scaleX(${progress})`
+        }, { target: section, offset: ["start end", "end start"] })
+      } else {
+        line.style.removeProperty("transform")
+      }
+    }
+    sync()
+    motionAllowed.addEventListener("change", sync)
+    return () => {
+      stop?.()
+      motionAllowed.removeEventListener("change", sync)
+    }
+  }, [])
 
   return (
     <section id="proceso" ref={containerRef} className="relative overflow-hidden py-32 md:py-0">
@@ -44,42 +66,26 @@ export function About() {
           la página, aplicamos una ronda de ajustes y publicamos.
         </p>
       </motion.div>
-      <svg ref={artRef} aria-hidden="true" viewBox="0 0 300 210" data-running={artVisible && !reduced || undefined} className="process-orbit mx-auto mt-6 h-32 w-full md:mt-0 md:h-auto">
-        <defs>
-          <linearGradient id="process-light">
-            <stop stopColor="white" stopOpacity="0" />
-            <stop offset=".55" stopColor="white" stopOpacity=".3" />
-            <stop offset=".74" stopColor="white" />
-            <stop offset="1" stopColor="white" stopOpacity="0" />
-          </linearGradient>
-          <mask id="process-sweep" maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200">
-            <g transform="rotate(-25)">
-              <rect className="process-beam" x="-150" y="-130" width="48" height="260" fill="url(#process-light)" />
-            </g>
-          </mask>
-          <g id="process-filaments">
-            {Array.from({ length: 24 }, (_, i) => (
-              <ellipse key={i} cx="26" cy="0" rx="61" ry="22" transform={`rotate(${i * 15})`} opacity={i % 4 === 0 ? 1 : .65} />
-            ))}
-          </g>
-        </defs>
-        <g fill="none" stroke="#48556e" strokeWidth=".7">
+      <div ref={artRef} aria-hidden="true" data-running={artVisible || undefined} className="process-orbit relative mx-auto mt-6 h-32 w-full md:mt-0 md:aspect-[300/210] md:h-auto">
+        <svg className="size-full" viewBox="0 0 300 210" fill="none" stroke="#48556e" strokeWidth=".7">
           <path d="M8 18V8h10m264 0h10v10M8 192v10h10m264 0h10v-10" />
           <path d="M8 105h284M150 8v194" strokeDasharray="2 6" />
-        </g>
-        <g transform="translate(150 105)">
-          <motion.g style={{ rotate: reduced ? 0 : twist, transformOrigin: "0px 0px", transformBox: "view-box" }} fill="none" strokeWidth=".9">
-            <g className="process-spin">
-              <use href="#process-filaments" stroke="#85a9ff" />
-              <use href="#process-filaments" mask="url(#process-sweep)" stroke="#e0f5ff" strokeWidth="2.3" />
-            </g>
-          </motion.g>
-        </g>
-      </svg>
+        </svg>
+        <div className="process-twist absolute inset-0">
+          <div className="process-spin size-full">
+            <svg className="size-full" viewBox="-150 -105 300 210" fill="none" strokeWidth=".9">
+              {Array.from({ length: 24 }, (_, i) => (
+                <ellipse key={i} cx="26" rx="61" ry="22" transform={`rotate(${i * 15})`}
+                  stroke={i % 4 === 0 ? "#e0f5ff" : "#85a9ff"} opacity={i % 4 === 0 ? 1 : .65} />
+              ))}
+            </svg>
+          </div>
+        </div>
+      </div>
       </div>
 
-      <div aria-hidden="true" className={`relative ${reduced ? "hidden" : "flex"} h-20 items-center overflow-hidden`}>
-        <motion.div style={{ x }} className="flex whitespace-nowrap px-8 md:px-12">
+      <div aria-hidden="true" className="relative flex h-20 items-center overflow-hidden motion-reduce:hidden">
+        <div ref={trackRef} className="process-track flex whitespace-nowrap px-8 md:px-12">
           {steps.map((step, index) => (
             <p
               key={step}
@@ -92,11 +98,11 @@ export function About() {
               {step}
             </p>
           ))}
-        </motion.div>
+        </div>
       </div>
 
       <div className="studio-sequencer mx-8 mt-12 md:mx-12">
-        <div className="studio-ruler" aria-hidden="true"><motion.i style={{ scaleX: reduced ? 1 : scrollYProgress }} /></div>
+        <div className="studio-ruler" aria-hidden="true"><i ref={lineRef} /></div>
         <ol>{steps.map(step => <li key={step}>{step}</li>)}</ol>
       </div>
     </section>
